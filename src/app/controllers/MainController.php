@@ -1,6 +1,7 @@
 <?php
 // app/controllers/MainController.php
-session_start();
+require_once __DIR__ . '/../helpers/session.php';
+app_session_start();
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../models/User.php';
@@ -20,7 +21,7 @@ if (isset($_GET['documentacion'])) {
 }
 
 if (!isset($_SESSION['code'])) {
-    header("Location: salir.php");
+    header('Location: /app/views/salir.php');
     exit();
 }
 
@@ -642,6 +643,8 @@ if (isset($_GET['cambiar_estado_usuario'])) {
 
     $resultado = $userModel->cambiarEstadoUsuario($codigo, $nuevoEstado);
     $usuarios = $userModel->usuarios();
+    $estatus_empleados = $userModel->get_estatus_empleados_distinct();
+    $departamentos_lista = $userModel->get_departamentos_distinct();
     require_once __DIR__ . '/../views/mantenimiento_usuarios.php';
     exit();
 }

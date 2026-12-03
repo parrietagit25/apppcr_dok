@@ -200,7 +200,19 @@ public function nombre_colaborador() {
     }
 
     public function usuarios() {
-        $stmt = $this->pdo->prepare("SELECT * FROM empleado_log el inner join empleados e on el.codigo = e.codigo_empleado WHERE el.stat = 1");
+        $stmt = $this->pdo->prepare("
+            SELECT
+                e.nombre,
+                e.apellido,
+                e.nombre_departamento,
+                e.codigo_empleado,
+                e.estatus_empleado,
+                el.stat,
+                el.fecha_log
+            FROM empleado_log el
+            INNER JOIN empleados e ON el.codigo = e.codigo_empleado
+            ORDER BY el.stat DESC, e.nombre ASC, e.apellido ASC
+        ");
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

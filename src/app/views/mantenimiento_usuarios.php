@@ -1,7 +1,7 @@
 <?php
 // app/views/rrhh.php
 if (!isset($_SESSION['code'])) {
-    header("Location: salir.php");
+    header('Location: /app/views/salir.php');
     exit();
 }
 
@@ -41,17 +41,27 @@ include __DIR__ . '/header.php';
                     <th>Departamento</th>
                     <th>Fecha Log</th>
                     <th>Código Empleado</th>
+                    <th>Usuario</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($usuarios as $usuario): ?>
-                    <tr>
+                <?php foreach ($usuarios as $usuario):
+                    $usuarioActivo = (int) ($usuario['stat'] ?? 0) === 1;
+                ?>
+                    <tr<?= $usuarioActivo ? '' : ' class="table-secondary"' ?>>
                         <td><?= htmlspecialchars($usuario['nombre']) ?></td>
                         <td><?= htmlspecialchars($usuario['apellido']) ?></td>
                         <td><?= htmlspecialchars($usuario['nombre_departamento'] ?? '') ?></td>
                         <td><?= htmlspecialchars($usuario['fecha_log']) ?></td>
                         <td><?= htmlspecialchars($usuario['codigo_empleado']) ?></td>
+                        <td class="text-center">
+                            <?php if ($usuarioActivo): ?>
+                                <span class="badge bg-success">Activo</span>
+                            <?php else: ?>
+                                <span class="badge bg-secondary">Inactivo</span>
+                            <?php endif; ?>
+                        </td>
                         <td class="text-center text-nowrap">
                             <button type="button" class="btn btn-sm btn-success btn-accion-usuario me-1"
                                     data-bs-toggle="modal"
@@ -90,15 +100,27 @@ include __DIR__ . '/header.php';
                                     aria-label="Registrar o actualizar foto">
                                 <i class="bi bi-camera-fill"></i>
                             </button>
+                            <?php if ($usuarioActivo): ?>
                             <button type="button" class="btn btn-sm btn-danger btn-accion-usuario"
                                     data-bs-toggle="modal"
                                     data-bs-target="#modalStatus"
                                     data-code="<?= htmlspecialchars($usuario['codigo_empleado']) ?>"
-                                    data-status="<?= htmlspecialchars($usuario['stat']) ?>"
+                                    data-status="<?= htmlspecialchars((string) $usuario['stat']) ?>"
                                     title="Desactivar usuario"
                                     aria-label="Desactivar usuario">
                                 <i class="bi bi-person-x-fill"></i>
                             </button>
+                            <?php else: ?>
+                            <button type="button" class="btn btn-sm btn-success btn-accion-usuario"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalStatus"
+                                    data-code="<?= htmlspecialchars($usuario['codigo_empleado']) ?>"
+                                    data-status="<?= htmlspecialchars((string) $usuario['stat']) ?>"
+                                    title="Activar usuario"
+                                    aria-label="Activar usuario">
+                                <i class="bi bi-person-check-fill"></i>
+                            </button>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -238,16 +260,16 @@ include __DIR__ . '/header.php';
             <form method="POST" action="<?php echo BASE_URL_CONTROLLER; ?>/MainController.php?cambiar_estado_usuario=1">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Desactivar usuario</h5>
+                        <h5 class="modal-title" id="modalStatusLabel">Cambiar estado de usuario</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body">
                         <input type="hidden" name="codigo_empleado" id="codigoEstadoInput">
                         <input type="hidden" name="estado_actual" id="estadoActualInput">
-                        <p>¿Está seguro que desea desactivar usuario?</p>
+                        <p id="modalStatusTexto">¿Está seguro que desea cambiar el estado de este usuario?</p>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-danger">Confirmar</button>
+                        <button type="submit" class="btn btn-danger" id="modalStatusConfirmar">Confirmar</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     </div>
                 </div>
@@ -378,8 +400,17 @@ include __DIR__ . '/header.php';
     var button = event.relatedTarget;
     var codigo = button.getAttribute('data-code');
     var estado = button.getAttribute('data-status');
+    var activo = String(estado) === '1';
     modalEstado.querySelector('#codigoEstadoInput').value = codigo;
     modalEstado.querySelector('#estadoActualInput').value = estado;
+    modalEstado.querySelector('#modalStatusLabel').textContent = activo ? 'Desactivar usuario' : 'Activar usuario';
+    modalEstado.querySelector('#modalStatusTexto').textContent = activo
+        ? '¿Está seguro que desea desactivar este usuario?'
+        : '¿Está seguro que desea activar este usuario?';
+    var btnConfirmar = modalEstado.querySelector('#modalStatusConfirmar');
+    btnConfirmar.classList.remove('btn-danger', 'btn-success');
+    btnConfirmar.classList.add(activo ? 'btn-danger' : 'btn-success');
+    btnConfirmar.textContent = activo ? 'Desactivar' : 'Activar';
 });
 </script>
 <?php include __DIR__ . '/footer.php'; ?>
